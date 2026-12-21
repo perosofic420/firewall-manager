@@ -45,7 +45,7 @@ An object describes a single port rule. Keys are matched case-insensitively.
 | `policy` | string | How traffic to the port is handled |
 | `ipset_v4` | object | `name` and `list` of IPv4 addresses/ranges, used by `filter_by_ipset` |
 | `ipset_v6` | object | `name` and `list` of IPv6 addresses/ranges, used by `filter_by_ipset` |
-| `domains` | array or null | Domains to resolve and keep allowed in an ipset, see [Domains](#domains) |
+| `domains` | array or null | Domains to resolve and keep in an ipset, see [Domains](#domains) |
 
 Note that the object form of `ipset_v4`/`ipset_v6` (with `name` and `list`) differs from the empty-array placeholders in the built-in `ssh`/`http`/`https` entries.
 
