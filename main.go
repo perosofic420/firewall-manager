@@ -88,7 +88,7 @@ func main() {
 
 	//process ssh rules
 	if configData.SSH.Enabled {
-		if configData.SSH.Policy == "filter_by_ipset" {
+		if configData.SSH.Policy == "allow_by_ipset" || configData.SSH.Policy == "filter_by_ipset" || configData.SSH.Policy == "deny_by_ipset" {
 			ipsetCreateSshV4 := commands_ipset.FormCreate("ssh-v4", false)
 			ipsetCommandList = append(ipsetCommandList, ipsetCreateSshV4)
 
@@ -144,7 +144,7 @@ func main() {
 
 	//process http rules
 	if configData.HTTP.Enabled {
-		if configData.HTTP.Policy == "filter_by_ipset" {
+		if configData.HTTP.Policy == "allow_by_ipset" || configData.HTTP.Policy == "filter_by_ipset" || configData.HTTP.Policy == "deny_by_ipset" {
 			ipsetCreateHttpV4 := commands_ipset.FormCreate("http-v4", false)
 			ipsetCommandList = append(ipsetCommandList, ipsetCreateHttpV4)
 
@@ -200,7 +200,7 @@ func main() {
 
 	//process https rules
 	if configData.HTTPS.Enabled {
-		if configData.HTTPS.Policy == "filter_by_ipset" {
+		if configData.HTTPS.Policy == "allow_by_ipset" || configData.HTTPS.Policy == "filter_by_ipset" || configData.HTTPS.Policy == "deny_by_ipset" {
 			ipsetCreateHttpsV4 := commands_ipset.FormCreate("https-v4", false)
 			ipsetCommandList = append(ipsetCommandList, ipsetCreateHttpsV4)
 
@@ -624,7 +624,7 @@ func main() {
 					log.Fatal(err)
 					return
 				}
-				if extraData.Policy == "filter_by_ipset" {
+				if extraData.Policy == "allow_by_ipset" || extraData.Policy == "filter_by_ipset" || extraData.Policy == "deny_by_ipset" {
 					ipsetCreateV4 := commands_ipset.FormCreate(extraData.IPSetV4.Name, false)
 					ipsetCommandList = append(ipsetCommandList, ipsetCreateV4)
 

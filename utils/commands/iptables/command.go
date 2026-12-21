@@ -19,12 +19,12 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 
 	var command *IptableCommands
 
-	//actionPolicy matches policy other than in the domain rule case where the policy is always filter_by_ipset but the actionPolicy is the actual policy to use for the iptables command
+	//actionPolicy matches policy other than in the domain rule case where the policy is always allow_by_ipset but the actionPolicy is the actual policy to use for the iptables command
 	var action string
 	switch actionPolicy {
-	case "cloudflare_only", "bunny_only", "fastly_only", "filter_by_ipset", "allow_all":
+	case "cloudflare_only", "bunny_only", "fastly_only", "allow_by_ipset", "filter_by_ipset", "allow_all":
 		action = "ACCEPT"
-	case "deny_all":
+	case "deny_by_ipset", "deny_all":
 		action = "DROP"
 	default:
 		return nil, fmt.Errorf("invalid actionPolicy %q", actionPolicy)
@@ -129,7 +129,7 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 			command = &iptCmd
 			break
 		}
-	case "filter_by_ipset":
+	case "allow_by_ipset", "filter_by_ipset", "deny_by_ipset": //filter_by_ipset to keep support for configs before this was changed
 		{
 			//set command
 			iptCmd := IptableCommands{
