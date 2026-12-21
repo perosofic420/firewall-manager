@@ -104,7 +104,7 @@ func main() {
 				ipsetCommandList = append(ipsetCommandList, ipsetAddSshV6)
 			}
 
-			commandData, err := commands_iptables.FormCommand("tcp", configData.SSH.Port, configData.SSH.Policy, "ssh-v4", "ssh-v6")
+			commandData, err := commands_iptables.FormCommand("tcp", configData.SSH.Port, configData.SSH.Policy, configData.SSH.Policy, "ssh-v4", "ssh-v6")
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -112,7 +112,7 @@ func main() {
 			commandList = append(commandList, commandData.V4)
 			commandList = append(commandList, commandData.V6)
 		} else {
-			commandData, err := commands_iptables.FormCommand("tcp", configData.SSH.Port, configData.SSH.Policy, "", "")
+			commandData, err := commands_iptables.FormCommand("tcp", configData.SSH.Port, configData.SSH.Policy, configData.SSH.Policy, "", "")
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -132,7 +132,7 @@ func main() {
 			ipsetCommandList = append(ipsetCommandList, ipsetCreateDomainV6)
 
 			//add rule
-			commandData, err := commands_iptables.FormCommand("tcp", configData.SSH.Port, configData.SSH.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
+			commandData, err := commands_iptables.FormCommand("tcp", configData.SSH.Port, "filter_by_ipset", configData.SSH.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -160,7 +160,7 @@ func main() {
 				ipsetCommandList = append(ipsetCommandList, ipsetAddHttpV6)
 			}
 
-			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTP.Port, configData.HTTP.Policy, "http-v4", "http-v6")
+			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTP.Port, configData.HTTP.Policy, configData.HTTP.Policy, "http-v4", "http-v6")
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -168,7 +168,7 @@ func main() {
 			commandList = append(commandList, commandData.V4)
 			commandList = append(commandList, commandData.V6)
 		} else {
-			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTP.Port, configData.HTTP.Policy, "", "")
+			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTP.Port, configData.HTTP.Policy, configData.HTTP.Policy, "", "")
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -188,7 +188,7 @@ func main() {
 			ipsetCommandList = append(ipsetCommandList, ipsetCreateDomainV6)
 
 			//add rule
-			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTP.Port, configData.HTTP.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
+			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTP.Port, "filter_by_ipset", configData.HTTP.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -216,7 +216,7 @@ func main() {
 				ipsetCommandList = append(ipsetCommandList, ipsetAddHttpsV6)
 			}
 
-			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTPS.Port, configData.HTTPS.Policy, "https-v4", "https-v6")
+			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTPS.Port, configData.HTTPS.Policy, configData.HTTPS.Policy, "https-v4", "https-v6")
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -224,7 +224,7 @@ func main() {
 			commandList = append(commandList, commandData.V4)
 			commandList = append(commandList, commandData.V6)
 		} else {
-			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTPS.Port, configData.HTTPS.Policy, "", "")
+			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTPS.Port, configData.HTTPS.Policy, configData.HTTPS.Policy, "", "")
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -243,7 +243,7 @@ func main() {
 			ipsetCreateDomainV6 := commands_ipset.FormCreate(domainRule.IPSetV6, true)
 			ipsetCommandList = append(ipsetCommandList, ipsetCreateDomainV6)
 
-			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTPS.Port, configData.HTTPS.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
+			commandData, err := commands_iptables.FormCommand("tcp", configData.HTTPS.Port, "filter_by_ipset", configData.HTTPS.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
 			if err != nil {
 				log.Fatal(err)
 				return
@@ -641,7 +641,7 @@ func main() {
 						ipsetCommandList = append(ipsetCommandList, ipsetAddV6)
 					}
 
-					commandData, err := commands_iptables.FormCommand(extraData.Protocol, extraData.Port, extraData.Policy, extraData.IPSetV4.Name, extraData.IPSetV6.Name)
+					commandData, err := commands_iptables.FormCommand(extraData.Protocol, extraData.Port, extraData.Policy, extraData.Policy, extraData.IPSetV4.Name, extraData.IPSetV6.Name)
 					if err != nil {
 						log.Fatal(err)
 						return
@@ -649,7 +649,7 @@ func main() {
 					appendCommandIfDoesntExist(commandData.V4)
 					appendCommandIfDoesntExist(commandData.V6)
 				} else {
-					commandData, err := commands_iptables.FormCommand(extraData.Protocol, extraData.Port, extraData.Policy, "", "")
+					commandData, err := commands_iptables.FormCommand(extraData.Protocol, extraData.Port, extraData.Policy, extraData.Policy, "", "")
 					if err != nil {
 						log.Fatal(err)
 						return
@@ -669,7 +669,7 @@ func main() {
 					ipsetCommandList = append(ipsetCommandList, ipsetCreateDomainV6)
 
 					//add rule
-					commandData, err := commands_iptables.FormCommand("tcp", extraData.Port, extraData.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
+					commandData, err := commands_iptables.FormCommand("tcp", extraData.Port, "filter_by_ipset", extraData.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
 					if err != nil {
 						log.Fatal(err)
 						return
