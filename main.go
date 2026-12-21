@@ -11,8 +11,6 @@ import (
 	"regexp"
 	"syscall"
 
-	"firewall_manager/utils/bunny"
-	"firewall_manager/utils/cloudflare"
 	"firewall_manager/utils/commands"
 	commands_docker "firewall_manager/utils/commands/docker"
 	commands_ipset "firewall_manager/utils/commands/ipset"
@@ -41,10 +39,6 @@ func main() {
 	//get context
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-
-	//handle adding the ipsets
-	go cloudflare.HandleIPSets(ctx)
-	go bunny.HandleIPSets(ctx)
 
 	//form command list
 	ipsetCommandList := []string{} //seperate from iptables ; to make matching rules simpiler
