@@ -6,7 +6,8 @@
         "port": 22,
         "policy": "allow_all",
         "ipset_v4": [],
-        "ipset_v6": []
+        "ipset_v6": [],
+        "domains": null
     },
 
     "http": {
@@ -14,7 +15,8 @@
         "port": 80,
         "policy": "bunny_only",
         "ipset_v4": [],
-        "ipset_v6": []
+        "ipset_v6": [],
+        "domains": null
     },
 
     "https": {
@@ -22,7 +24,8 @@
         "port": 443,
         "policy": "bunny_only",
         "ipset_v4": [],
-        "ipset_v6": []
+        "ipset_v6": [],
+        "domains": null
     },
 
     "extras": []

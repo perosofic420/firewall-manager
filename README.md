@@ -31,7 +31,8 @@ An object describes a single port rule. Keys are matched case-insensitively.
         "ipset_v6": {
             "name": "mc_allowed_v6",
             "list": ["2001:db8::/32"]
-        }
+        },
+        "domains": null
     }
 ]
 ```
@@ -44,6 +45,7 @@ An object describes a single port rule. Keys are matched case-insensitively.
 | `policy` | string | How traffic to the port is handled |
 | `ipset_v4` | object | `name` and `list` of IPv4 addresses/ranges, used by `filter_by_ipset` |
 | `ipset_v6` | object | `name` and `list` of IPv6 addresses/ranges, used by `filter_by_ipset` |
+| `domains` | array or null | Domains to resolve and keep allowed in an ipset, see [Domains](#domains) |
 
 Note that the object form of `ipset_v4`/`ipset_v6` (with `name` and `list`) differs from the empty-array placeholders in the built-in `ssh`/`http`/`https` entries.
 
@@ -55,6 +57,31 @@ Note that the object form of `ipset_v4`/`ipset_v6` (with `name` and `list`) diff
 2. An IPv6 ipset is created with `ipset_v6.name`, and each entry in `ipset_v6.list` is added to it.
 3. The ipset create/add commands are queued into the ipset command list.
 4. One iptables rule is generated for IPv4 and one for IPv6, both referencing the matching ipset by name, and appended unless they already exist.
+
+## Domains
+The `domains` field on `ssh`, `http`, `https` and any `extras` entry lets you allow traffic from a domain whose IP changes over time (dynamic DNS, a home connection, a server you don't control the IP of). Set it to `null` if you don't need it:
+```json
+"domains": null
+```
+
+Or give it an array of domains to keep resolved and allowed:
+```json
+"domains": [
+    {
+        "domain": "example.com",
+        "ipset_v4": "domain_v4",
+        "ipset_v6": "domain_v6"
+    }
+]
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `domain` | string | The domain to resolve |
+| `ipset_v4` | string | Name of the IPv4 ipset to keep the domain's resolved address(es) in |
+| `ipset_v6` | string | Name of the IPv6 ipset to keep the domain's resolved address(es) in |
+
+Each entry gets its own background task that re-resolves the domain on an interval and keeps the named ipsets in sync, so if the domain's IP changes, the firewall picks it up automatically without a restart. Multiple rules can point at the same `ipset_v4`/`ipset_v6` name if you want more than one domain feeding the same ipset.
 
 ## Preservation
 Docker and Kubernetes firewall rules are preserved, make sure your NAT bridges don't expose anything to the public internet that shouldn't be.

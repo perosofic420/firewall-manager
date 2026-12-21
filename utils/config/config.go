@@ -7,12 +7,19 @@ import (
 	"encoding/json/v2"
 )
 
+type DomainRule struct {
+	Domain  string `json:"domain"`
+	IPSetV4 string `json:"ipset_v4"`
+	IPSetV6 string `json:"ipset_v6"`
+}
+
 type FixedConfigSettings struct {
 	Enabled bool `json:"enabled"`
 	Port int `json:"port"`
 	Policy string `json:"policy"`
-	IPSetV4 []string `json:"ipset_v4"`
-	IPSetV6 []string `json:"ipset_v6"`
+	IPSetV4 []string `json:"ipset_v4,omitempty"`
+	IPSetV6 []string `json:"ipset_v6,omitempty"`
+	Domains []DomainRule `json:"domains,omitempty"`
 }
 
 type ExtraConfigIPSet struct {
@@ -25,8 +32,9 @@ type ExtraConfigSettings struct {
 	Protocol string `json:"protocol"`
 	Port int `json:"port"`
 	Policy string `json:"policy"`
-	IPSetV4 ExtraConfigIPSet `json:"ipset_v4"`
-	IPSetV6 ExtraConfigIPSet `json:"ipset_v6"`
+	IPSetV4 ExtraConfigIPSet `json:"ipset_v4,omitempty"`
+	IPSetV6 ExtraConfigIPSet `json:"ipset_v6,omitempty"`
+	Domains []DomainRule `json:"domains,omitempty"`
 }
 
 type Config struct {
