@@ -59,12 +59,14 @@ Note that the object form of `ipset_v4`/`ipset_v6` (with `name` and `list`) diff
 4. One iptables rule is generated for IPv4 and one for IPv6, both referencing the matching ipset by name, and appended unless they already exist.
 
 ## Domains
-The `domains` field on `ssh`, `http`, `https` and any `extras` entry lets you allow traffic from a domain whose IP changes over time (dynamic DNS, a home connection, a server you don't control the IP of). Set it to `null` if you don't need it:
+The `domains` field on `ssh`, `http`, `https`, and any `extras` entry keeps dynamic DNS/changing IPs allowed without a restart. Each entry gets its own background refresh task, syncs its named IPv4/IPv6 ipsets to match the latest resolution (clearing stale entries if a family resolves empty), and generates a matching `match-set` rule using the parent rule's settings. Domain ipsets are separate from static `ipset_v4`/`ipset_v6` lists.
+
+Set it to `null` if unused:
 ```json
 "domains": null
 ```
 
-Or give it an array of domains to keep resolved and allowed:
+Example:
 ```json
 "domains": [
     {
@@ -77,11 +79,11 @@ Or give it an array of domains to keep resolved and allowed:
 
 | Field | Type | Description |
 |---|---|---|
-| `domain` | string | The domain to resolve |
-| `ipset_v4` | string | Name of the IPv4 ipset to keep the domain's resolved address(es) in |
-| `ipset_v6` | string | Name of the IPv6 ipset to keep the domain's resolved address(es) in |
+| `domain` | string | Domain to resolve |
+| `ipset_v4` | string | Unique IPv4 ipset name for this domain entry |
+| `ipset_v6` | string | Unique IPv6 ipset name for this domain entry |
 
-Each entry gets its own background task that re-resolves the domain on an interval and keeps the named ipsets in sync, so if the domain's IP changes, the firewall picks it up automatically without a restart. Multiple rules can point at the same `ipset_v4`/`ipset_v6` name if you want more than one domain feeding the same ipset.
+Each domain entry must use unique `ipset_v4` and `ipset_v6` names; sharing a set name across entries will overwrite/clear entries from other rules.
 
 ## Preservation
 Docker and Kubernetes firewall rules are preserved, make sure your NAT bridges don't expose anything to the public internet that shouldn't be.
