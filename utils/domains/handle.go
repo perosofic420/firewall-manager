@@ -53,7 +53,7 @@ func handle(ctx context.Context, domain, ipsetV4, ipsetV6 string) {
 		return
 	}
 
-	createIpsetV6Str := commands_ipset.FormCreate(ipsetV6, false)
+	createIpsetV6Str := commands_ipset.FormCreate(ipsetV6, true)
 	createIpsetV6Cmd := exec.Command("sh", "-c", createIpsetV6Str)
 	if err := createIpsetV6Cmd.Run(); err != nil {
 		log.Println(err)
