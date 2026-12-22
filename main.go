@@ -633,7 +633,7 @@ func main() {
 						ipsetCommandList = append(ipsetCommandList, ipsetAddV4)
 					}
 
-					ipsetCreateV6 := commands_ipset.FormCreate(extraData.IPSetV6.Name, false)
+					ipsetCreateV6 := commands_ipset.FormCreate(extraData.IPSetV6.Name, true)
 					ipsetCommandList = append(ipsetCommandList, ipsetCreateV6)
 
 					for _, ip := range extraData.IPSetV6.List {
@@ -830,7 +830,7 @@ func main() {
 		log.Println("Current iptables match the evaluated commands, skipping...")
 	}
 
-	//block here until the context is cancelled (SIGINT/SIGTERM),
+	//block here until the context is cancelled (SIGINT/SIGTERM)
 	<-ctx.Done()
 	log.Println("Shutting down...")
 }
