@@ -49,6 +49,21 @@ An object describes a single port rule. Keys are matched case-insensitively.
 
 Note that the object form of `ipset_v4`/`ipset_v6` (with `name` and `list`) differs from the empty-array placeholders in the built-in `ssh`/`http`/`https` entries.
 
+### Policy types
+
+| Policy | Action | Matches |
+|---|---|---|
+| `allow_all` | ACCEPT | Any source |
+| `deny_all` | DROP | Any source |
+| `allow_by_ipset` | ACCEPT | Sources in the rule's ipsets |
+| `deny_by_ipset` | DROP | Sources in the rule's ipsets |
+| `cloudflare_only` | ACCEPT | Cloudflare's IP ranges |
+| `bunny_only` | ACCEPT | Bunny's IP ranges |
+| `fastly_only` | ACCEPT | Fastly's IP ranges |
+| `filter_by_ipset` | ACCEPT | Same as `allow_by_ipset`, kept for older configs. Use `allow_by_ipset` in new ones |
+
+Any other value is rejected with an `invalid actionPolicy` error.
+
 ### How objects are processed
 
 **`policy: "allow_by_ipset"`**
