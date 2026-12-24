@@ -670,6 +670,7 @@ func main() {
 
 					//add rule
 					commandData, err := commands_iptables.FormCommand("tcp", extraData.Port, "filter_by_ipset", extraData.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
+					commandData, err := commands_iptables.FormCommand(extraData.Protocol, extraData.Port, "filter_by_ipset", extraData.Policy, domainRule.IPSetV4, domainRule.IPSetV6)
 					if err != nil {
 						log.Fatal(err)
 						return
