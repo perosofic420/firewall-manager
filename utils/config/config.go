@@ -1,10 +1,10 @@
 package config
 
 import (
-	"os"
-	"log"
-	"path/filepath"
 	"encoding/json/v2"
+	"log"
+	"os"
+	"path/filepath"
 )
 
 type DomainRule struct {
@@ -14,35 +14,37 @@ type DomainRule struct {
 }
 
 type FixedConfigSettings struct {
-	Enabled bool `json:"enabled"`
-	Port int `json:"port"`
-	Policy string `json:"policy"`
-	IPSetV4 []string `json:"ipset_v4,omitempty"`
-	IPSetV6 []string `json:"ipset_v6,omitempty"`
+	Enabled bool         `json:"enabled"`
+	Port    int          `json:"port,omitempty"`
+	Ports   []int        `json:"ports,omitempty"`
+	Policy  string       `json:"policy"`
+	IPSetV4 []string     `json:"ipset_v4,omitempty"`
+	IPSetV6 []string     `json:"ipset_v6,omitempty"`
 	Domains []DomainRule `json:"domains,omitempty"`
 }
 
 type ExtraConfigIPSet struct {
-	Name string `json:"name"`
+	Name string   `json:"name"`
 	List []string `json:"list"`
 }
 
 type ExtraConfigSettings struct {
-	Enabled bool `json:"enabled"`
-	Protocol string `json:"protocol"`
-	Port int `json:"port"`
-	Policy string `json:"policy"`
-	IPSetV4 ExtraConfigIPSet `json:"ipset_v4,omitempty"`
-	IPSetV6 ExtraConfigIPSet `json:"ipset_v6,omitempty"`
-	Domains []DomainRule `json:"domains,omitempty"`
+	Enabled  bool             `json:"enabled"`
+	Protocol string           `json:"protocol"`
+	Port     int              `json:"port,omitempty"`
+	Ports    []int            `json:"ports,omitempty"`
+	Policy   string           `json:"policy"`
+	IPSetV4  ExtraConfigIPSet `json:"ipset_v4,omitempty"`
+	IPSetV6  ExtraConfigIPSet `json:"ipset_v6,omitempty"`
+	Domains  []DomainRule     `json:"domains,omitempty"`
 }
 
 type Config struct {
-	DefaultPolicy string `json:"default_policy"`
-	SSH FixedConfigSettings `json:"ssh"`
-	HTTP FixedConfigSettings `json:"http"`
-	HTTPS FixedConfigSettings `json:"https"`
-	Extras []any `json:"extras"` // string | ExtraConfigSettings
+	DefaultPolicy string              `json:"default_policy"`
+	SSH           FixedConfigSettings `json:"ssh"`
+	HTTP          FixedConfigSettings `json:"http"`
+	HTTPS         FixedConfigSettings `json:"https"`
+	Extras        []any               `json:"extras"` // string | ExtraConfigSettings
 }
 
 func LoadConfig(path string) (Config, error) {

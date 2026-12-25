@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
+	"strconv"
+	"strings"
 
 	"firewall_manager/utils/bunny"
 	"firewall_manager/utils/cloudflare"
@@ -11,10 +13,44 @@ import (
 	"firewall_manager/utils/fastly"
 )
 
-func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, ipsetV6Name string) (*IptableCommands, error) {
+func portMatch(port int, ports []int) (string, error) {
+	if (port != 0) == (len(ports) > 0) {
+		return "", fmt.Errorf("set exactly one of port or ports")
+	}
+	if port != 0 {
+		ports = []int{port}
+	}
+	if len(ports) > 15 {
+		return "", fmt.Errorf("ports allows at most 15 entries, got %d", len(ports))
+	}
+
+	list := make([]string, len(ports))
+	for i, p := range ports {
+		if p < 1 || p > 65535 {
+			return "", fmt.Errorf("invalid port %d", p)
+		}
+		list[i] = strconv.Itoa(p)
+	}
+
+	if len(list) == 1 {
+		return "--dport " + list[0], nil
+	}
+	return "-m multiport --dports " + strings.Join(list, ","), nil
+}
+
+func FormCommand(protocol string, port int, ports []int, policy, actionPolicy, ipsetV4Name, ipsetV6Name string) (*IptableCommands, error) {
 	//verify protocol
 	if protocol != "udp" && protocol != "tcp" {
 		return nil, fmt.Errorf("Invalid protocol")
+	}
+
+	match, err := portMatch(port, ports)
+	if err != nil {
+		return nil, err
+	}
+	//single port needs -m tcp/udp in front to match iptables -S, multiport doesn't
+	if strings.HasPrefix(match, "--dport ") {
+		match = "-m " + protocol + " " + match
 	}
 
 	var command *IptableCommands
@@ -51,8 +87,8 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 
 			//set command
 			iptCmd := IptableCommands{
-				V4: fmt.Sprintf("iptables -A INPUT -p %s -m %s --dport %d -m set --match-set cloudflare-v4 src -j %s", protocol, protocol, port, action),
-				V6: fmt.Sprintf("ip6tables -A INPUT -p %s -m %s --dport %d -m set --match-set cloudflare-v6 src -j %s", protocol, protocol, port, action),
+				V4: fmt.Sprintf("iptables -A INPUT -p %s %s -m set --match-set cloudflare-v4 src -j %s", protocol, match, action),
+				V6: fmt.Sprintf("ip6tables -A INPUT -p %s %s -m set --match-set cloudflare-v6 src -j %s", protocol, match, action),
 			}
 			command = &iptCmd
 			break
@@ -77,8 +113,8 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 
 			//set command
 			iptCmd := IptableCommands{
-				V4: fmt.Sprintf("iptables -A INPUT -p %s -m %s --dport %d -m set --match-set bunny-v4 src -j %s", protocol, protocol, port, action),
-				V6: fmt.Sprintf("ip6tables -A INPUT -p %s -m %s --dport %d -m set --match-set bunny-v6 src -j %s", protocol, protocol, port, action),
+				V4: fmt.Sprintf("iptables -A INPUT -p %s %s -m set --match-set bunny-v4 src -j %s", protocol, match, action),
+				V6: fmt.Sprintf("ip6tables -A INPUT -p %s %s -m set --match-set bunny-v6 src -j %s", protocol, match, action),
 			}
 			command = &iptCmd
 			break
@@ -103,8 +139,8 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 
 			//set command
 			iptCmd := IptableCommands{
-				V4: fmt.Sprintf("iptables -A INPUT -p %s -m %s --dport %d -m set --match-set fastly-v4 src -j %s", protocol, protocol, port, action),
-				V6: fmt.Sprintf("ip6tables -A INPUT -p %s -m %s --dport %d -m set --match-set fastly-v6 src -j %s", protocol, protocol, port, action),
+				V4: fmt.Sprintf("iptables -A INPUT -p %s %s -m set --match-set fastly-v4 src -j %s", protocol, match, action),
+				V6: fmt.Sprintf("ip6tables -A INPUT -p %s %s -m set --match-set fastly-v6 src -j %s", protocol, match, action),
 			}
 			command = &iptCmd
 			break
@@ -113,8 +149,8 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 		{
 			//set command
 			iptCmd := IptableCommands{
-				V4: fmt.Sprintf("iptables -A INPUT -p %s -m %s --dport %d -j %s", protocol, protocol, port, action),
-				V6: fmt.Sprintf("ip6tables -A INPUT -p %s -m %s --dport %d -j %s", protocol, protocol, port, action),
+				V4: fmt.Sprintf("iptables -A INPUT -p %s %s -j %s", protocol, match, action),
+				V6: fmt.Sprintf("ip6tables -A INPUT -p %s %s -j %s", protocol, match, action),
 			}
 			command = &iptCmd
 			break
@@ -123,8 +159,8 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 		{
 			//set command
 			iptCmd := IptableCommands{
-				V4: fmt.Sprintf("iptables -A INPUT -p %s -m %s --dport %d -j %s", protocol, protocol, port, action),
-				V6: fmt.Sprintf("ip6tables -A INPUT -p %s -m %s --dport %d -j %s", protocol, protocol, port, action),
+				V4: fmt.Sprintf("iptables -A INPUT -p %s %s -j %s", protocol, match, action),
+				V6: fmt.Sprintf("ip6tables -A INPUT -p %s %s -j %s", protocol, match, action),
 			}
 			command = &iptCmd
 			break
@@ -133,8 +169,8 @@ func FormCommand(protocol string, port int, policy, actionPolicy, ipsetV4Name, i
 		{
 			//set command
 			iptCmd := IptableCommands{
-				V4: fmt.Sprintf("iptables -A INPUT -p %s -m %s --dport %d -m set --match-set %s src -j %s", protocol, protocol, port, ipsetV4Name, action),
-				V6: fmt.Sprintf("ip6tables -A INPUT -p %s -m %s --dport %d -m set --match-set %s src -j %s", protocol, protocol, port, ipsetV6Name, action),
+				V4: fmt.Sprintf("iptables -A INPUT -p %s %s -m set --match-set %s src -j %s", protocol, match, ipsetV4Name, action),
+				V6: fmt.Sprintf("ip6tables -A INPUT -p %s %s -m set --match-set %s src -j %s", protocol, match, ipsetV6Name, action),
 			}
 			command = &iptCmd
 			break

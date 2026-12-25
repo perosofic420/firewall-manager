@@ -41,7 +41,8 @@ An object describes a single port rule. Keys are matched case-insensitively.
 |---|---|---|
 | `enabled` | bool | Whether the rule is active |
 | `protocol` | string | Protocol for the rule (e.g. `tcp`, `udp`) |
-| `port` | int | Port the rule applies to |
+| `port` | int | Single port. Set either this or `ports`, not both |
+| `ports` | int array | Up to 15 ports. Set either this or `port`, not both |
 | `policy` | string | How traffic to the port is handled |
 | `ipset_v4` | object | `name` and `list` of IPv4 addresses/ranges, used by `allow_by_ipset` and `deny_by_ipset` |
 | `ipset_v6` | object | `name` and `list` of IPv6 addresses/ranges, used by `allow_by_ipset` and `deny_by_ipset` |
