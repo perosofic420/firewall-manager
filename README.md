@@ -16,7 +16,7 @@ Write the rule the way `iptables -S` prints it, otherwise the duplicate check wo
 ```
 
 ### Objects
-An object describes a single port rule. Keys are matched case-insensitively.
+An object describes a rule. Keys are matched case-insensitively.
 ```json
 "extras": [
     {
