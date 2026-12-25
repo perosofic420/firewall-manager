@@ -1,8 +1,8 @@
 package ipset
 
 import (
-	"bytes"
 	"bufio"
+	"bytes"
 	"os/exec"
 )
 
@@ -24,7 +24,7 @@ func GetIPsFromIpset(name string) ([]string, error) {
 		line := scanner.Text()
 		if foundMembersSection && line != "" {
 			lines = append(lines, line)
-		} else if (!foundMembersSection && line == "Members:") {
+		} else if !foundMembersSection && line == "Members:" {
 			foundMembersSection = true
 		}
 	}

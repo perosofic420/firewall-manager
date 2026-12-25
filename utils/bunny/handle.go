@@ -1,17 +1,17 @@
 package bunny
 
 import (
-	"os"
-	"log"
-	"time"
 	"context"
-	"os/exec"
-	"sync/atomic"
-	"path/filepath"
 	"encoding/json/v2"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sync/atomic"
+	"time"
 
-	"firewall_manager/utils/compare"
 	commands_ipset "firewall_manager/utils/commands/ipset"
+	"firewall_manager/utils/compare"
 )
 
 func handle() {
@@ -118,14 +118,14 @@ func handle() {
 	addedV4IPs, removedV4IPs := compare.IPs(currentBunnyV4IPs, v4IPs)
 	addedV6IPs, removedV6IPs := compare.IPs(currentBunnyV6IPs, v6IPs)
 
-	for _, ip := range(removedV4IPs) {
+	for _, ip := range removedV4IPs {
 		deleteIpCmdStr := commands_ipset.FormDelete("bunny-v4", ip)
 		deleteIpCmd := exec.Command("sh", "-c", deleteIpCmdStr)
 		if err := deleteIpCmd.Run(); err != nil {
 			log.Println(err)
 		}
 	}
-	for _, ip := range(removedV6IPs) {
+	for _, ip := range removedV6IPs {
 		deleteIpCmdStr := commands_ipset.FormDelete("bunny-v6", ip)
 		deleteIpCmd := exec.Command("sh", "-c", deleteIpCmdStr)
 		if err := deleteIpCmd.Run(); err != nil {
@@ -133,14 +133,14 @@ func handle() {
 		}
 	}
 
-	for _, ip := range(addedV4IPs) {
+	for _, ip := range addedV4IPs {
 		addIpCmdStr := commands_ipset.FormAdd("bunny-v4", ip)
 		addIpCmd := exec.Command("sh", "-c", addIpCmdStr)
 		if err := addIpCmd.Run(); err != nil {
 			log.Println(err)
 		}
 	}
-	for _, ip := range(addedV6IPs) {
+	for _, ip := range addedV6IPs {
 		addIpCmdStr := commands_ipset.FormAdd("bunny-v6", ip)
 		addIpCmd := exec.Command("sh", "-c", addIpCmdStr)
 		if err := addIpCmd.Run(); err != nil {
@@ -160,11 +160,11 @@ func HandleIPSets(ctx context.Context) {
 
 	//handle ipsets
 	handle()
-	
+
 	//setup ticker to handle them every 5 minutes
 	ticker := time.NewTicker(5 * time.Minute)
 	defer ticker.Stop()
-	
+
 	for {
 		select {
 		case <-ctx.Done():

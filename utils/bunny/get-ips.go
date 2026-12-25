@@ -1,11 +1,11 @@
 package bunny
 
 import (
-	"io"
-	"fmt"
-	"time"
-	"net/http"
 	"encoding/json/v2"
+	"fmt"
+	"io"
+	"net/http"
+	"time"
 )
 
 func GetV4IPs() ([]string, error) {

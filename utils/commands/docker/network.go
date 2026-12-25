@@ -1,8 +1,8 @@
 package docker
 
 import (
-	"bytes"
 	"bufio"
+	"bytes"
 	"os/exec"
 )
 
@@ -17,7 +17,7 @@ func GetNetworkIDs() ([]string, error) {
 	if err := cmd.Run(); err != nil {
 		return nil, err
 	}
-	
+
 	var lines []string
 	scanner := bufio.NewScanner(&out)
 	for scanner.Scan() {

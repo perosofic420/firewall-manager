@@ -1,12 +1,12 @@
 package cloudflare
 
 import (
-	"io"
-	"fmt"
-	"time"
-	"strings"
-	"net/http"
 	"encoding/json/v2"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"time"
 )
 
 func GetV4IPs() ([]string, error) {

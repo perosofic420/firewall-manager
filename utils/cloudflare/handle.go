@@ -1,17 +1,17 @@
 package cloudflare
 
 import (
-	"os"
-	"log"
-	"time"
-	"os/exec"
 	"context"
-	"sync/atomic"
-	"path/filepath"
 	"encoding/json/v2"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sync/atomic"
+	"time"
 
-	"firewall_manager/utils/compare"
 	commands_ipset "firewall_manager/utils/commands/ipset"
+	"firewall_manager/utils/compare"
 )
 
 func handle() {
@@ -88,7 +88,7 @@ func handle() {
 			}
 		}
 	}
-	
+
 	//create ipsets
 	createCfV4IpsetCmdStr := commands_ipset.FormCreate("cloudflare-v4", false)
 	createCfV4IpsetCmd := exec.Command("sh", "-c", createCfV4IpsetCmdStr)
@@ -96,7 +96,7 @@ func handle() {
 		log.Println(err)
 		return
 	}
-	
+
 	createCfV6IpsetCmdStr := commands_ipset.FormCreate("cloudflare-v6", true)
 	createCfV6IpsetCmd := exec.Command("sh", "-c", createCfV6IpsetCmdStr)
 	if err := createCfV6IpsetCmd.Run(); err != nil {
@@ -120,14 +120,14 @@ func handle() {
 	addedV4IPs, removedV4IPs := compare.IPs(currentCfV4IPs, v4IPs)
 	addedV6IPs, removedV6IPs := compare.IPs(currentCfV6IPs, v6IPs)
 
-	for _, ip := range(removedV4IPs) {
+	for _, ip := range removedV4IPs {
 		deleteIpCmdStr := commands_ipset.FormDelete("cloudflare-v4", ip)
 		deleteIpCmd := exec.Command("sh", "-c", deleteIpCmdStr)
 		if err := deleteIpCmd.Run(); err != nil {
 			log.Println(err)
 		}
 	}
-	for _, ip := range(removedV6IPs) {
+	for _, ip := range removedV6IPs {
 		deleteIpCmdStr := commands_ipset.FormDelete("cloudflare-v6", ip)
 		deleteIpCmd := exec.Command("sh", "-c", deleteIpCmdStr)
 		if err := deleteIpCmd.Run(); err != nil {
@@ -135,14 +135,14 @@ func handle() {
 		}
 	}
 
-	for _, ip := range(addedV4IPs) {
+	for _, ip := range addedV4IPs {
 		addIpCmdStr := commands_ipset.FormAdd("cloudflare-v4", ip)
 		addIpCmd := exec.Command("sh", "-c", addIpCmdStr)
 		if err := addIpCmd.Run(); err != nil {
 			log.Println(err)
 		}
 	}
-	for _, ip := range(addedV6IPs) {
+	for _, ip := range addedV6IPs {
 		addIpCmdStr := commands_ipset.FormAdd("cloudflare-v6", ip)
 		addIpCmd := exec.Command("sh", "-c", addIpCmdStr)
 		if err := addIpCmd.Run(); err != nil {
@@ -162,11 +162,11 @@ func HandleIPSets(ctx context.Context) {
 
 	//handle ipsets
 	handle()
-	
+
 	//setup ticker to handle them every 5 minutes
 	ticker := time.NewTicker(5 * time.Minute)
 	defer ticker.Stop()
-	
+
 	for {
 		select {
 		case <-ctx.Done():
